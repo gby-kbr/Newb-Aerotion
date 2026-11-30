@@ -15,6 +15,7 @@
 #define NL_TORCHLIGHT_INTENSITY 1.5 // 0.5 weak ~ 3.0 bright
 #define NL_SHADOW_INTENSITY     0.0  // 0.0 no shadow ~ 1.0 strong shadow
 #define NL_MIN_LIGHTING_BOOST   0.05  // 1.0 minimal lighting boost for dark areas ~ 3.0 brighter dark areas
+#define NL_NIGHT_VISION_BOOST   3.0   // brightness of the night vision effect: 0.0 none ~ 5.0 very bright
 //#define NL_BLINKING_TORCH  // [toggle] flickering light
 //#define NL_CLOUD_SHADOW      // [toggle] cloud shadow (simple clouds only)
 
