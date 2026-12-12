@@ -179,6 +179,15 @@
 
 //#define NL_CLOUD_AURORA_REFLECTION // [toggle] simple clouds/aurora reflection
 
+/* Texture aurora (night sky, uses the noise buffer AuroraTexture in the Sky material) */
+#define NL_AURORA_TEX 0.022           // [toggle] 0.008 dim ~ 0.08 very bright
+#define NL_AURORA_TEX_SPEED 0.4       // 0.0 static ~ 3.0 very fast (wave and ray movement)
+#define NL_AURORA_TEX_LAYERS 4        // 1 ~ 6 curtain layers, each costs 4 texture reads
+#define NL_AURORA_TEX_SCALE 2.0       // higher = more and narrower curtains around the sky
+#define NL_AURORA_TEX_RAY 2.0         // higher = denser vertical rays
+#define NL_AURORA_TEX_COL1 vec3(0.15,0.90,0.80) // bottom edge colour
+#define NL_AURORA_TEX_COL2 vec3(0.45,0.25,1.00) // upper part colour
+
 /* Chunk loading slide in animation */
 //#define NL_CHUNK_LOAD_ANIM 100.0 // [toggle] -600.0 fall from top ~ 600.0 rise from bottom
 
