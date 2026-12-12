@@ -107,6 +107,12 @@ vec3 nlLighting(
   if (!(env.nether || env.end)) {
     lum = luminance(light);
     light += vec3_splat(gameBrightness*(NL_MIN_LIGHTING_BOOST/(1.0+lum)));
+
+    // night vision: the game raises the brightness of the whole lightmap (pixel 0,0 too), but NL_MIN_LIGHTING_BOOST
+    // is far too low to show that. This boost is the cube of the game brightness, so it is nearly zero at the normal
+    // brightness settings (the dark look stays) and grows fast when night vision is on
+    float nightVision = gameBrightness*gameBrightness*gameBrightness;
+    light += vec3_splat(NL_NIGHT_VISION_BOOST*nightVision/(1.0+0.3*lum));
   }
 
   // darken at crevices
