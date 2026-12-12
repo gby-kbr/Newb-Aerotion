@@ -17,7 +17,9 @@
 // read at swells slowly, so the lines also fold and open like real caustics instead of only drifting.
 // Water bends blue light more than red, so the three colors are read at slightly different depths.
 // On the bottom of the sea in the overworld, seen from under and from above the water. Only the sea level is
-// known (NL_CAUSTIC_SURFACE_Y), so ground below it counts as lying under water. Anywhere else the color is unchanged.
+// known (NL_CAUSTIC_SURFACE_Y), so ground below it could be dry land (valleys, swamps, ravines). To tell them apart
+// the shader uses the sky light: water always dims it (at least one level per block), so ground that still gets the
+// full sky light of level 15 is dry and is left unchanged. Anywhere else the color is unchanged too.
 // ---------------------------------------------------------------------------------------------
 
 #define NL_CAUSTIC_SURFACE_Y 62.8   // height of the water surface of the sea
@@ -56,8 +58,10 @@ vec3 nlCaustics(sampler2D tex, vec3 col, vec2 worldXZ, float worldY, float camDi
   // the light of the sun: full in the day, half at sunrise and sunset
   float sun = smoothstep(-0.1, 0.35, env.dayFactor);
   float rawDepth = NL_CAUSTIC_SURFACE_Y - worldY;
+  // dry ground gets the full sky light (level 15 = 0.9375), ground under water always less: only the dimmed light is wet
+  float wet = 1.0 - smoothstep(0.90, 0.925, skyLight);
   // most pixels are dry land or at night: leave before the texture reads (cheaper on phones)
-  if (env.end || env.nether || sun <= 0.0 || rawDepth < 0.5) {
+  if (env.end || env.nether || sun <= 0.0 || rawDepth < 0.5 || wet <= 0.0) {
     return col;
   }
 
@@ -78,7 +82,7 @@ vec3 nlCaustics(sampler2D tex, vec3 col, vec2 worldXZ, float worldY, float camDi
   float open = smoothstep(0.35, 0.9, skyLight);
   float up = smoothstep(0.1, 0.7, geoNormal.y);
   float reach = exp(-0.16*depth)*(1.0 - smoothstep(30.0, 70.0, camDist));
-  float k = clamp(NL_CAUSTICS*sun*open*up*reach*submerged*(1.0 - 0.6*env.rainFactor), 0.0, 1.0);
+  float k = clamp(NL_CAUSTICS*sun*open*up*reach*submerged*wet*(1.0 - 0.6*env.rainFactor), 0.0, 1.0);
 
   // the bright lines also add light of their own (cool white), so they still glow on a floor that is already bright
   // and are not squashed by the tonemap
