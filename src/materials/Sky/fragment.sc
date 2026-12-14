@@ -7,6 +7,7 @@
 #ifndef INSTANCING
   #include <newb/main.sh>
   #include <newb/functions/auroratex.h>
+  #include <newb/functions/milkyway.h>
   uniform vec4 TimeOfDay;
   uniform vec4 FogColor;
   uniform vec4 FogAndDistanceControl;
@@ -28,6 +29,10 @@ void main() {
     nl_skycolor skycol = nlOverworldSkyColors(env);
 
     vec3 skyColor = nlRenderSky(skycol, env, -viewDir, v_underwaterRainTimeDay.z, true);
+
+    #ifdef NL_MILKYWAY
+      skyColor += nlMilkyWay(-viewDir, env.rainFactor, env.dayFactor);
+    #endif
 
     #ifdef NL_AURORA_TEX
       skyColor += nlAuroraTex(-viewDir, v_underwaterRainTimeDay.z, env.rainFactor, env.dayFactor);

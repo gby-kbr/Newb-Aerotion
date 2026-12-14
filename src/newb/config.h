@@ -189,6 +189,14 @@
 #define NL_AURORA_TEX_COL1 vec3(0.15,0.90,0.80) // bottom edge colour
 #define NL_AURORA_TEX_COL2 vec3(0.45,0.25,1.00) // upper part colour
 
+/* Milky Way (night sky, uses the noise buffer MilkyWayTexture in the Sky material) */
+#define NL_MILKYWAY 0.55              // [toggle] 0.2 dim ~ 1.0 very bright
+#define NL_MILKYWAY_WIDTH 0.30        // 0.12 thin ~ 0.6 wide band
+#define NL_MILKYWAY_DUST 0.70         // 0.0 no dark lanes ~ 1.0 strong dark lanes
+#define NL_MILKYWAY_STARS 1.4         // 0.0 no fine stars ~ 2.0 many
+#define NL_MILKYWAY_COL1 vec3(0.016,0.188,0.659) // outer glow colour
+#define NL_MILKYWAY_COL2 vec3(0.125,0.627,1.0)   // bright core colour
+
 /* Chunk loading slide in animation */
 //#define NL_CHUNK_LOAD_ANIM 100.0 // [toggle] -600.0 fall from top ~ 600.0 rise from bottom
 
