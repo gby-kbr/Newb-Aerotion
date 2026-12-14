@@ -10,6 +10,20 @@
 
 SAMPLER2D_AUTOREG(s_MilkyWayTexture);
 
+// one grid of stars. r0, r1, r2: rotation of the grid (so rows do not line up between layers), dens: chance per cell
+vec3 nlMilkyWayStars(vec3 dir, vec3 r0, vec3 r1, vec3 r2, float scale, float dens) {
+  vec3 q = vec3(dot(dir, r0), dot(dir, r1), dot(dir, r2))*scale;
+  vec3 cell = floor(q);
+  vec3 rnd = hash33(cell);
+  vec3 rnd2 = hash33(cell + 17.3);
+  vec3 centre = 0.3 + 0.4*rnd2;                               // star sits anywhere inside its cell, never cut by the edge
+  float radius = mix(0.09, 0.26, rnd2.x*rnd2.x);              // mostly tiny, a few bigger
+  float pt = 1.0 - smoothstep(radius*0.4, radius, length(fract(q) - centre));
+  float bright = 0.25 + 2.4*rnd.y*rnd.y*rnd.y;                // many faint, few bright
+  vec3 tint = mix(vec3(0.70, 0.85, 1.0), vec3(1.0, 0.90, 0.75), step(0.85, rnd2.z));
+  return tint*pt*bright*step(1.0 - dens, rnd.x);
+}
+
 // dir: view direction (+y = up), dayFactor: [-1, 1], rain: [0, 1]
 vec3 nlMilkyWay(vec3 dir, float rain, float dayFactor) {
   float night = smoothstep(0.1, -0.3, dayFactor);
@@ -56,14 +70,14 @@ vec3 nlMilkyWay(vec3 dir, float rain, float dayFactor) {
   vec3 col = mix(colOuter, colCore, smoothstep(0.0, 0.9, core*clouds*lane));
   vec3 res = col*glow;
 
-  // unresolved stars: tiny points that are denser inside the band
-  vec3 q = dir*150.0;
-  vec3 cell = floor(q);
-  vec3 rnd = hash33(cell);
-  float dens = 0.03 + 0.38*core*lane;
-  float pt = 1.0 - smoothstep(0.10, 0.26, length(fract(q) - 0.5));
-  float stars = pt*step(1.0 - dens, rnd.x)*(0.4 + 0.6*rnd.y);
-  res += vec3(0.75, 0.88, 1.0)*stars*(0.5 + 1.5*core)*NL_MILKYWAY_STARS;
+  // unresolved stars: only inside the band, clustered along its cloud structure; two grids at different scales
+  // and orientations, every star has its own position, size, brightness and tint, so no pattern shows
+  float inBand = smoothstep(0.08, 0.6, core)*lane;
+  float clump = smoothstep(0.15, 0.85, 0.6*big.r + 0.5*mid.r + 0.4*fine.b);
+  float starDens = inBand*(0.25 + 1.5*clump);
+  vec3 stars = nlMilkyWayStars(dir, vec3(0.36, 0.48, -0.80), vec3(-0.80, 0.60, 0.0), vec3(0.48, 0.64, 0.60), 70.0, 0.55*starDens)
+             + nlMilkyWayStars(dir, vec3(0.80, 0.0, 0.60), vec3(-0.36, 0.80, 0.48), vec3(-0.48, -0.60, 0.64), 150.0, 0.9*starDens);
+  res += stars*NL_MILKYWAY_STARS;
 
   return res*mask*NL_MILKYWAY;
 }
