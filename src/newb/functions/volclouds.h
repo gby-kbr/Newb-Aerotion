@@ -3,7 +3,8 @@
 
 // Volumetric clouds (cloud type 5): a slab of cloud above the camera, ray marched in a few steps.
 // Shape comes from one tileable noise texture (R = crisp detail, G = soft coverage, B = large soft structure).
-// Cost per pixel: at most 2 texture reads per step (shape, crisp detail) + 1 for the sun shadow; empty sky stops early, forward scattering (silver lining), sky ambient.
+// Cost per pixel: per step 1 texture read for the shape; only where there is cloud also 1 for the sun shadow and,
+// if NL_CLOUDV_EROSION > 0, 1 for the crisp detail, forward scattering (silver lining), sky ambient.
 // buffer: src/materials/Clouds/buffers/CloudsVolTexture.json (sampler name = s_ + buffer name)
 
 #if NL_CLOUD_TYPE == 5
@@ -16,7 +17,8 @@ float nlCloudVDensity(vec2 xz, float h, vec2 wind, float nearF, bool withDetail)
   vec3 s = texture2DLod(s_CloudsVolTexture, uv, 0.0).rgb;
   // far away only the soft structure is used (the crisp detail would shimmer)
   float shape = mix(s.b, mix(s.g, s.b, 0.55), nearF);
-  float thr = 0.62 - 0.55*NL_CLOUDV_COVER;
+  // the soft far channel is brighter on average: a higher threshold keeps the same coverage near the horizon
+  float thr = 0.62 - 0.55*NL_CLOUDV_COVER + 0.12*(1.0 - nearF);
   float body = smoothstep(0.0, 0.4, shape - thr);   // wide soft edge: smooth, fluffy shapes
   if (body <= 0.0) {
     return 0.0;
@@ -74,7 +76,7 @@ vec4 nlVolumeClouds(vec3 dir, float t, vec2 camXZ, vec3 sunDir, vec3 sunCol, vec
     vec2 xz = pos.xz + camXZ;
     float d = nlCloudVDensity(xz, h, wind, nearF, nearF > 0.01);
     if (d > 0.004) {
-      // how much of the sun reaches this point: two samples towards the sun
+      // how much of the sun reaches this point: one sample towards the sun
       float dl = 1.6*nlCloudVDensity(xz + sunDir.xz*lightStep, clamp(h + sunDir.y*lightStep/thick, 0.0, 1.0), wind, nearF, false);
       float sunVis = exp(-dl*NL_CLOUDV_SHADOW);
       // powder: dark thin edges facing away from the sun, bright thick middle
@@ -107,8 +109,8 @@ vec4 nlVolumeCloudsMain(vec3 dir, float t, vec2 camXZ, vec3 sunDir, float dayFac
   float day = smoothstep(-0.12, 0.25, dayFactor);
   vec3 sunCol = mix(vec3(1.0, 0.50, 0.22), vec3(1.0, 0.95, 0.86), smoothstep(0.0, 0.4, sunDir.y))*day*2.4
               + vec3(0.20, 0.26, 0.45)*(1.0 - day)*0.5;
-  // below the horizon the sun no longer lights the clouds: the moon (high in the sky) does
-  vec3 lightDir = dayFactor > -0.06 ? sunDir : vec3(0.0, 0.6, 0.8);
+  // below the horizon the sun no longer lights the clouds: a faint blue light from a fixed high direction does
+  vec3 lightDir = mix(vec3(0.0, 0.6, 0.8), sunDir, step(-0.06, dayFactor));
 
   // ambient light: a whitened mix of the sky colours
   vec3 amb = mix(horCol, zenCol, 0.45);

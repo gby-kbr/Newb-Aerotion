@@ -7,9 +7,9 @@ Older history: see the commit log.
 
 ### Added
 - **Volumetric clouds (cloud type 5)** and the new default. A thin cloud layer above the camera, ray marched in a few
-  steps and lit by the sun or moon: soft self shadow, bright tops, darker undersides, warm light at sunrise and sunset.
+  steps and lit by the sun (a faint blue light at night): soft self shadow, bright tops, darker undersides, warm light at sunrise and sunset.
   The shape comes from `CloudsVolTextures.png`, built from the supplied noise reference. Cheap by design: 6 steps,
-  at most 3 texture reads per step, empty sky stops early, no detail read while `NL_CLOUDV_EROSION` is 0.
+  1 texture read per step (2 to 3 where there is cloud), no detail read while `NL_CLOUDV_EROSION` is 0.
   Settings: `NL_CLOUDV_STEPS`, `_COVER`, `_DENSITY`, `_THICKNESS`, `_HEIGHT`, `_SCALE`, `_EROSION`, `_SHADOW`,
   `_BRIGHTNESS`, `_AMBIENT`, `_SPEED`. Set `NL_CLOUD_TYPE 4` to go back to the bicubic clouds.
 - **Milky Way** on the night sky (#22): a band of blue star clouds with dark dust lanes and irregular fine stars
