@@ -123,8 +123,8 @@ void main() {
 
     v_color0 = vec4(worldPos, h);
     v_dayFactor = env.dayFactor;
-    #if NL_CLOUD_TYPE == 4
-      // bicubic clouds: w of color1 = how much the clouds are hidden (rain, underwater)
+    #if NL_CLOUD_TYPE == 4 || NL_CLOUD_TYPE == 5
+      // bicubic and volumetric clouds: w of color1 = how much the clouds are hidden (rain, underwater)
       float hidden = max(rain, float(detectUnderwater(FogColor.rgb, FogAndDistanceControl.xy)));
       v_color1 = vec4(skycol.zenith, hidden);
       v_color2 = vec4(skycol.horizon, ViewPositionAndTime.w);
