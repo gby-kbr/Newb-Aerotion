@@ -22,23 +22,19 @@ float nlRenderFogFade(float relativeDist, vec3 FOG_COLOR, vec2 FOG_CONTROL) {
   #endif
 }
 
-float nlRenderGodRayIntensity(vec3 cPos, vec3 worldPos, float t, vec2 uv1, float relativeDist, vec3 FOG_COLOR, float rainFactor) {
-  // offset wPos (only works upto 16 blocks)
-  vec3 offset = cPos - 16.0*fract(worldPos*0.0625);
-  offset = abs(2.0*fract(offset*0.0625)-1.0);
-  offset = offset*offset*(3.0-2.0*offset);
-  //offset = 0.5 + 0.5*cos(offset*0.392699082);
+// Shafts of light that fan out from the real sun (sunDir), shown as stronger fog on terrain. Only at dawn and dusk.
+float nlRenderGodRayIntensity(vec3 worldPos, float t, vec2 uv1, float relativeDist, vec3 FOG_COLOR, float rainFactor, vec3 sunDir) {
+  vec3 n = normalize(worldPos);
+  float mask = smoothstep(0.30, 0.95, dot(n, sunDir)); // only towards the sun
 
-  //vec3 ofPos = wPos+offset;
-  vec3 nrmof = normalize(worldPos);
+  // angle around the sun axis: one streak pattern that converges on the sun
+  vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir));
+  vec3 u = cross(sunDir, r);
+  float a = atan2(dot(n, u), dot(n, r));
 
-  float u = nrmof.z/length(nrmof.zy);
-  float diff = dot(offset,vec3(0.1,0.2,1.0)) + 0.07*t;
-  float mask = nrmof.x*nrmof.x;
-
-  float vol = sin(7.0*u + 1.5*diff)*sin(3.0*u + diff);
-  vol *= vol*mask*uv1.y*(1.0-mask*mask);
-  vol *= relativeDist; // was relativeDist^2: shafts also show closer to the camera
+  float vol = sin(9.0*a + 0.12*t)*sin(4.0*a - 0.08*t + 1.7);
+  vol *= vol*mask*uv1.y; // uv1.y: no shafts in caves and under roofs
+  vol *= relativeDist;
 
   // dawn/dusk mask
   vol *= clamp(3.0*(FOG_COLOR.r-FOG_COLOR.b), 0.0, 1.0);
@@ -46,8 +42,8 @@ float nlRenderGodRayIntensity(vec3 cPos, vec3 worldPos, float t, vec2 uv1, float
   // no dawn light at all in rainy skies (fully gone well before full rain)
   vol *= 1.0 - smoothstep(0.0, 0.3, rainFactor);
 
-  vol = smoothstep(0.0, 0.03, vol); // was 0.1: weaker waves also become full shafts (wider, more shafts)
-  return 0.7*vol; // shafts never fully replace the surface with the sky color (was 1.0)
+  vol = smoothstep(0.0, 0.10, vol); // soft shaft edges
+  return 0.7*vol; // shafts never fully replace the surface with the sky color
 }
 
 #endif

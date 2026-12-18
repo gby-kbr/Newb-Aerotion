@@ -139,7 +139,11 @@ vec3 renderOverworldSky(nl_skycolor skyCol, nl_environment env, vec3 viewDir, bo
   float dawnGradient2 = mix(gradient2, vh, ew);
 
   vec3 sky = mix(skyCol.horizon, skyCol.horizonEdge, dawnGradient1*df*df);
-  sky = mix(skyCol.zenith, sky, dawnGradient2*df);
+  // dawn band between the zenith and the horizon colour (NL_DAWN_MID_WEIGHT 0.0 = the plain zenith to horizon blend)
+  float tt = dawnGradient2*df;
+  float mw = sw*NL_DAWN_MID_WEIGHT;
+  vec3 upper = mix(skyCol.zenith, NL_DAWN_MID_COL, smoothstep(0.0, 0.6, tt)*mw);
+  sky = mix(upper, sky, mix(tt, smoothstep(0.25, 1.0, tt), mw));
 
   // weaker gradient at night (0.5+0.5 instead of 0.8+0.8); eased night mask
   float nightMask = 1.0 - smoothstep(-0.12, 0.25, env.dayFactor); // eases in/out around sunrise and sunset (a step() here made the sky jump)
@@ -150,7 +154,7 @@ vec3 renderOverworldSky(nl_skycolor skyCol, nl_environment env, vec3 viewDir, bo
     float source = max(0.0, (mg8-0.22)/0.78);
     source *= source;
     source *= source;
-    sky *= 1.0 + 17.0*source*(1.0-env.rainFactor);
+    sky *= 1.0 + NL_SUN_BLOOM*source*(1.0-env.rainFactor);
   }
 
   #ifdef NL_RAINBOW
