@@ -49,13 +49,16 @@
 #define NL_SKY_RAIN_MIX_FACTOR 1.0
 
 /* Sky colors - zenith=top, horizon=bottom */
-#define NL_DAWN_ZENITH_COL   vec3(0.12,0.38,0.90)  // blue at the top
-#define NL_DAWN_HORIZON_COL  vec3(4.5,1.90,0.20)   // orange-red band at the horizon
-#define NL_DAWN_EDGE_COL     vec3(4.6,3.00,0.50)    // yellow-orange core near the sun
+#define NL_DAWN_ZENITH_COL   vec3(0.20,0.42,0.92)  // pale blue at the top
+#define NL_DAWN_MID_COL      vec3(1.55,1.00,1.70)  // lilac band between the blue and the horizon
+#define NL_DAWN_MID_WEIGHT   1.0                   // 0.0 no lilac band (blue meets the horizon colour directly) ~ 1.0 full band
+#define NL_DAWN_HORIZON_COL  vec3(3.30,1.90,1.15)  // peach band at the horizon
+#define NL_DAWN_EDGE_COL     vec3(3.70,2.80,1.80)  // pale gold core near the sun
 #define NL_DAWN_SPREAD 1.0       // 0.0 off ~ 1.0 full spread
 #define NL_DAWN_EDGE_SPREAD 1.0  // 0.0 zenith stays blue ~ 1.0 whole sky tinted
-#define NL_DAWN_WIDTH 1.0       // sideways reach: 2.0 tight ~ 0.4 very wide
-#define NL_DAWN_HEIGHT 0.9      // upward reach: 2.0 low ~ 0.7 very high
+#define NL_DAWN_WIDTH 0.8       // sideways reach: 2.0 tight ~ 0.4 very wide
+#define NL_DAWN_HEIGHT 0.8      // upward reach: 2.0 low ~ 0.7 very high
+#define NL_SUN_BLOOM 9.0        // 0.0 no bloom ~ 30.0 strong, glow of the sky right around the sun (17.0 was the old fixed value)
 
 #define NL_DAY_ZENITH_COL    vec3(0.2,1.2,2.8)
 #define NL_DAY_HORIZON_COL   vec3(0.25,1.6,2.4)
@@ -227,7 +230,7 @@
 #define NL_SUN_GLOW_SHAPE 6.0 // [toggle] 2.0 round ~ 5.0 rounded square ~ 12.0 square. Sun only, the moon keeps the round glow
 
 /* Fake godrays during sunrise/sunset */
-#define NL_GODRAY 1.0     // [toggle] 0.1 low - 1.0 strength
+#define NL_GODRAY 0.35    // [toggle] 0.1 low ~ 1.0 strong. Shafts fan out from the sun and show on terrain and fog
 
 /* Sky reflection */
 //#define NL_GROUND_REFL 0.0       // [toggle] 0.2 slightly reflective ~ 1.0 fully reflect sky
