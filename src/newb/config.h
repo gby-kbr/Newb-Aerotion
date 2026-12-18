@@ -118,7 +118,7 @@
 #define NL_UNDERWATER_FOG 0.2               // [toggle] 1.0 original ~ 0.0 no fog underwater (lower = thinner fog, underwater only)
 
 /* Cloud type */
-#define NL_CLOUD_TYPE 4 // 0:vanilla, 1:soft, 2:rounded, 3:realistic, 4:bicubic
+#define NL_CLOUD_TYPE 5 // 0:vanilla, 1:soft, 2:rounded, 3:realistic, 4:bicubic, 5:volumetric
 
 /* Vanilla cloud settings - make sure to remove clouds.png when using this */
 #define NL_CLOUD0_THICKNESS 1.5     // 0.5 slim ~ 8.0 fat
@@ -169,6 +169,19 @@
 #define NL_CLOUD4_AMBIENT_MIX 0.15     // how much lower layers darken (0.0 ~ 1.0)
 #define NL_CLOUD4_BRIGHTNESS 2.0      // brightness of the lit side
 #define NL_CLOUD4_HORIZON_FADE 1.00    // clouds fade out up to this height
+
+/* Volumetric cloud settings (type 5: a thin ray marched cloud layer above the camera, lit by the sun) */
+#define NL_CLOUDV_STEPS 6           // quality and cost (4 fast ~ 12 smooth). Mobile: 5 ~ 6
+#define NL_CLOUDV_COVER 0.55        // 0.1 few clouds ~ 1.0 overcast
+#define NL_CLOUDV_DENSITY 1.8       // 0.5 thin and see-through ~ 3.0 thick and white
+#define NL_CLOUDV_THICKNESS 24.0    // blocks, 8 very flat ~ 100 puffy
+#define NL_CLOUDV_HEIGHT 150.0      // blocks above the camera
+#define NL_CLOUDV_SCALE 0.0007      // 0.0003 huge clouds ~ 0.003 small clouds
+#define NL_CLOUDV_EROSION 0.0       // 0.0 smooth (cheapest) ~ 1.0 ragged edges (one more texture read)
+#define NL_CLOUDV_SHADOW 1.2        // 0.0 flat ~ 4.0 dark undersides
+#define NL_CLOUDV_BRIGHTNESS 2.1    // brightness of the sunlit side
+#define NL_CLOUDV_AMBIENT 1.0       // brightness of the sky light
+#define NL_CLOUDV_SPEED 0.2         // 0.0 still ~ 2.0 fast wind
 
 /* Aurora settings */
 //#define NL_AURORA 1.2           // [toggle] 0.4 dim ~ 4.0 very bright
