@@ -6,12 +6,12 @@ All notable changes to Newb Aerotion since the pack was forked from Newb X. Sett
 ## Unreleased
 
 ### Added
-- **Volumetric clouds (cloud type 5)** (#24), and the new default. A thin cloud layer above the camera, ray marched in
+- **Volumetric clouds (cloud type 5)** (#24), experimental and off by default (`NL_CLOUD_TYPE 5` turns them on). A thin cloud layer above the camera, ray marched in
   a few steps and lit by the sun (a faint blue light at night): soft self shadow, bright tops, darker undersides, warm
   light at sunrise and sunset. The shape comes from `CloudsVolTextures.png`, built from the supplied noise reference.
   Cheap by design: 6 steps, 1 texture read per step (2 to 3 where there is cloud), no detail read while
   `NL_CLOUDV_EROSION` is 0. Settings: `NL_CLOUDV_STEPS`, `_COVER`, `_DENSITY`, `_THICKNESS`, `_HEIGHT`, `_SCALE`,
-  `_EROSION`, `_SHADOW`, `_BRIGHTNESS`, `_AMBIENT`, `_SPEED`. Set `NL_CLOUD_TYPE 4` to go back to the bicubic clouds.
+  `_EROSION`, `_SHADOW`, `_BRIGHTNESS`, `_AMBIENT`, `_SPEED`.
 - **Soft pastel dawn.** Peach horizon, pale gold around the sun and a lilac band between that and the pale blue top.
   New settings: `NL_DAWN_MID_COL` and `NL_DAWN_MID_WEIGHT` (the lilac band; weight 0.0 removes it), `NL_SUN_BLOOM`
   (the glow of the sky right around the sun, it was a fixed 17.0).
@@ -20,7 +20,7 @@ All notable changes to Newb Aerotion since the pack was forked from Newb X. Sett
 - **Texture aurora** (#19): layered, wavy curtains from one noise texture. Settings: `NL_AURORA_TEX*`.
 
 ### Changed
-- `NL_CLOUD_TYPE` now defaults to 5 (volumetric). Types 0 to 4 are unchanged.
+- `NL_CLOUD_TYPE` stays 4 (bicubic): the volumetric clouds looked wrong in the game (see `Reverted`), so they are not the default.
 - Dawn defaults: `NL_DAWN_ZENITH_COL`, `NL_DAWN_HORIZON_COL`, `NL_DAWN_EDGE_COL` (pastel), `NL_DAWN_WIDTH` 0.8 and
   `NL_DAWN_HEIGHT` 0.8 (the glow reaches a bit wider and higher).
 - **Godrays rebuilt.** The shafts now fan out from the real sun instead of a fixed point on the world x axis, so they
@@ -53,6 +53,7 @@ All notable changes to Newb Aerotion since the pack was forked from Newb X. Sett
 - Bicubic clouds moved from the Sky material to the Clouds material (#15).
 
 ### Reverted
+- Volumetric clouds as the default (this release): in the game they looked wrong, with black sky around them.
 - The sky gradient and dawn spread experiments of #1 and #2 (#3).
 - All sun halo experiments (#8 to #13) were removed again (#14): the sun and its glow are as before.
 - Clouds anchored in the world (#16) and drawn on the cloud mesh (#17), reverted in #23.
