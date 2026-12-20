@@ -123,6 +123,9 @@ void main() {
 
     v_color0 = vec4(worldPos, h);
     v_dayFactor = env.dayFactor;
+    #if NL_CLOUD_TYPE == 4
+      v_dayFactor = cloudH; // bicubic clouds: height of the cloud plane relative to the camera (day factor is not used)
+    #endif
     #if NL_CLOUD_TYPE == 4 || NL_CLOUD_TYPE == 5
       // bicubic and volumetric clouds: w of color1 = how much the clouds are hidden (rain, underwater)
       float hidden = max(rain, float(detectUnderwater(FogColor.rgb, FogAndDistanceControl.xy)));
