@@ -6,6 +6,13 @@ All notable changes to Newb Aerotion since the pack was forked from Newb X. Sett
 ## Unreleased
 
 ### Added
+- **Bicubic clouds anchored in the world** (#16 again, without the cloud mesh of #17). The layers sit at fixed heights
+  below the cloud height of the game, and the noise is read at the world position where the view ray meets each layer
+  (`CameraPosition.xz` + the hit point). The clouds stay where they are when the player moves, and the camera can be
+  below, inside and above them. Same noise, colours and settings as before; the gap between two layers is
+  `NL_CLOUD4_LAYER_SQUEEZE*80` blocks. They are still drawn on the full screen quad, so terrain hides them and from
+  above they only show where there is no terrain. Not tested in the game: if the night sky (aurora, Milky Way) is
+  covered again, this change is the cause and #17 was not.
 - **Volumetric clouds (cloud type 5)** (#24), experimental and off by default (`NL_CLOUD_TYPE 5` turns them on). A thin cloud layer above the camera, ray marched in
   a few steps and lit by the sun (a faint blue light at night): soft self shadow, bright tops, darker undersides, warm
   light at sunrise and sunset. The shape comes from `CloudsVolTextures.png`, built from the supplied noise reference.
@@ -26,8 +33,8 @@ All notable changes to Newb Aerotion since the pack was forked from Newb X. Sett
 - **Godrays rebuilt.** The shafts now fan out from the real sun instead of a fixed point on the world x axis, so they
   follow the sun's height; softer edges, none in caves and under roofs. `NL_GODRAY` default 1.0 to 0.35 (the new
   shafts are stronger for the same value).
-- Bicubic clouds (type 4) are drawn by the Clouds material (#15) and are not anchored in the world: the world
-  anchored version covered the night sky and hid the aurora and the Milky Way, so it was reverted (#23).
+- Bicubic clouds (type 4) are drawn by the Clouds material (#15). An earlier world anchored version (#16 with the cloud mesh of #17)
+  covered the night sky and hid the aurora and the Milky Way, so it was reverted (#23); only the anchoring is back now.
 
 ### Fixed
 - Caustics only appear under water (#20). Dry ground below sea level no longer gets them.
